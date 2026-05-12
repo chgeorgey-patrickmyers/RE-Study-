@@ -1,0 +1,501 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.sg { padding: 1.5rem 0; }
+.header { border-bottom: 2px solid var(--color-border-primary); padding-bottom: 1rem; margin-bottom: 2rem; }
+.school { font-size: 12px; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+.title { font-size: 22px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+.subtitle { font-size: 14px; color: var(--color-text-secondary); }
+.section { margin-bottom: 2rem; }
+.section-label { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px; border-left: 3px solid #185FA5; padding-left: 8px; }
+.card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 10px; }
+.card-title { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 6px; }
+.card-body { font-size: 14px; color: var(--color-text-secondary); line-height: 1.7; }
+.source-tag { display: inline-block; font-size: 11px; background: #E6F1FB; color: #0C447C; padding: 2px 8px; border-radius: 4px; margin-bottom: 8px; font-weight: 500; }
+.key-term { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.key-term:last-child { border-bottom: none; }
+.term { font-size: 14px; font-weight: 500; color: var(--color-text-primary); min-width: 140px; }
+.definition { font-size: 14px; color: var(--color-text-secondary); line-height: 1.6; }
+.q-item { padding: 10px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.q-item:last-child { border-bottom: none; }
+.q-num { font-size: 12px; font-weight: 500; color: #185FA5; margin-bottom: 4px; }
+.q-text { font-size: 14px; color: var(--color-text-primary); line-height: 1.6; margin-bottom: 6px; }
+.marks { font-size: 11px; color: var(--color-text-secondary); font-style: italic; }
+.answer-lines { margin-top: 8px; }
+.line { border-bottom: 0.5px solid var(--color-border-secondary); height: 22px; margin-bottom: 2px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.source-box { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; border-left: 3px solid #185FA5; }
+.source-box-title { font-size: 12px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+.source-box-body { font-size: 12px; color: var(--color-text-secondary); line-height: 1.6; }
+.flip-card { cursor: pointer; perspective: 600px; }
+.flip-inner { transition: transform 0.5s; transform-style: preserve-3d; position: relative; min-height: 80px; }
+.flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+.flip-front, .flip-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; padding: 10px 12px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); background: var(--color-background-primary); }
+.flip-back { position: absolute; top: 0; left: 0; right: 0; transform: rotateY(180deg); background: #E6F1FB; border-color: #B5D4F4; }
+.flip-front-q { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+.flip-hint { font-size: 11px; color: var(--color-text-secondary); margin-top: 4px; }
+.flip-answer { font-size: 13px; color: #0C447C; line-height: 1.5; }
+.fc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tab-row { display: flex; gap: 6px; margin-bottom: 1rem; flex-wrap: wrap; }
+.tab-btn { font-size: 12px; padding: 5px 12px; border: 0.5px solid var(--color-border-secondary); border-radius: 20px; background: transparent; cursor: pointer; color: var(--color-text-secondary); font-family: var(--font-sans); transition: all 0.2s; }
+.tab-btn.active { background: #185FA5; color: #fff; border-color: #185FA5; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.match-container { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.match-col-title { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+.match-item { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 8px 10px; font-size: 13px; color: var(--color-text-primary); margin-bottom: 6px; cursor: pointer; transition: border-color 0.2s; }
+.match-item.selected { border-color: #185FA5; background: #E6F1FB; color: #0C447C; }
+.match-item.correct { border-color: #3B6D11; background: #EAF3DE; color: #3B6D11; }
+.match-item.wrong { border-color: #A32D2D; background: #FCEBEB; color: #A32D2D; }
+.btn { display: inline-block; padding: 7px 16px; background: transparent; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); font-size: 13px; cursor: pointer; color: var(--color-text-primary); font-family: var(--font-sans); transition: all 0.15s; margin-top: 10px; }
+.btn:hover { background: var(--color-background-secondary); }
+.btn-primary { background: #185FA5; color: #fff; border-color: #185FA5; }
+.btn-primary:hover { background: #0C447C; }
+.quiz-q { padding: 10px 0; }
+.quiz-opt { display: block; padding: 8px 12px; margin: 5px 0; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); cursor: pointer; font-size: 13px; color: var(--color-text-primary); background: var(--color-background-primary); transition: all 0.15s; }
+.quiz-opt:hover { border-color: #185FA5; }
+.quiz-opt.correct { background: #EAF3DE; border-color: #3B6D11; color: #27500A; }
+.quiz-opt.wrong { background: #FCEBEB; border-color: #A32D2D; color: #791F1F; }
+.quiz-opt.disabled { pointer-events: none; }
+.feedback { font-size: 13px; margin-top: 6px; padding: 6px 10px; border-radius: var(--border-radius-md); display: none; }
+.feedback.show { display: block; }
+.feedback.good { background: #EAF3DE; color: #27500A; }
+.feedback.bad { background: #FCEBEB; color: #791F1F; }
+.score-bar { height: 6px; background: var(--color-border-tertiary); border-radius: 3px; margin: 10px 0; }
+.score-fill { height: 6px; background: #185FA5; border-radius: 3px; transition: width 0.4s; }
+.score-label { font-size: 13px; color: var(--color-text-secondary); }
+.divider { border: none; border-top: 0.5px solid var(--color-border-tertiary); margin: 1.5rem 0; }
+.highlight { background: #FAEEDA; color: #633806; padding: 1px 4px; border-radius: 3px; font-size: 13px; }
+.timeline { position: relative; padding-left: 20px; }
+.timeline::before { content: ''; position: absolute; left: 5px; top: 4px; bottom: 4px; width: 1px; background: var(--color-border-secondary); }
+.tl-item { position: relative; padding-bottom: 14px; }
+.tl-item:last-child { padding-bottom: 0; }
+.tl-dot { position: absolute; left: -18px; top: 4px; width: 8px; height: 8px; border-radius: 50%; background: #185FA5; border: 2px solid var(--color-background-primary); }
+.tl-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+.tl-body { font-size: 13px; color: var(--color-text-secondary); line-height: 1.5; margin-top: 2px; }
+</style>
+
+<div class="sg">
+  <div class="header">
+    <div class="school">St. Joseph's College — Year 8 Religious Education — Term 2, 2026</div>
+    <div class="title">Study Guide & Worksheet: Teachings of Jesus</div>
+    <div class="subtitle">Source Booklet — Task 2 preparation material</div>
+  </div>
+
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="showTab('sources')">Sources overview</button>
+    <button class="tab-btn" onclick="showTab('keyterms')">Key terms</button>
+    <button class="tab-btn" onclick="showTab('flashcards')">Flashcards</button>
+    <button class="tab-btn" onclick="showTab('quiz')">Practice quiz</button>
+    <button class="tab-btn" onclick="showTab('matching')">Matching</button>
+    <button class="tab-btn" onclick="showTab('worksheet')">Written worksheet</button>
+  </div>
+
+  <!-- SOURCES OVERVIEW TAB -->
+  <div class="tab-content active" id="tab-sources">
+    <div class="section">
+      <div class="section-label">Source 1 — Catechism of the Catholic Church</div>
+      <div class="card">
+        <div class="source-tag">CCC Part III, Section II, Chapter Two §2196</div>
+        <div class="card-title">What does Jesus teach about love?</div>
+        <div class="card-body">
+          Jesus gives two great commandments: love God with all your heart, soul, mind and strength; and love your neighbour as yourself. He tells his disciples to "love one another as I have loved you." The Catechism links love of neighbour directly to following God's law — loving others fulfils the law and does no wrong to a neighbour.
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:10px;">
+        <div class="source-box">
+          <div class="source-box-title">First commandment</div>
+          <div class="source-box-body">Love the Lord your God with all your heart, soul, mind and strength.</div>
+        </div>
+        <div class="source-box">
+          <div class="source-box-title">Second commandment</div>
+          <div class="source-box-body">Love your neighbour as yourself. No other commandment is greater than these.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Source 2 — "Jesus of the Bread Line" (Modern Artwork)</div>
+      <div class="card">
+        <div class="source-tag">Gary Palmatier, 1990 — Los Angeles</div>
+        <div class="card-title">What does this artwork show?</div>
+        <div class="card-body">A mural at a Catholic Worker soup kitchen in Los Angeles, inspired by the earlier work <em>The Christ of the Breadlines</em>. It depicts Jesus standing among people waiting in a food line, reflecting the teaching that what is done for others — especially those in need — is done for Jesus himself.</div>
+      </div>
+      <div class="two-col" style="margin-top:10px;">
+        <div class="source-box">
+          <div class="source-box-title">Key teaching shown</div>
+          <div class="source-box-body">Serving others = serving Jesus. Links to the Corporal Works of Mercy and Matthew 25.</div>
+        </div>
+        <div class="source-box">
+          <div class="source-box-title">Context</div>
+          <div class="source-box-body">Catholic Worker movement — social justice, service to the poor. Modern interpretation of Christ's presence among the marginalised.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Source 3 — Gospel of John 13:1–17 (Washing of the Feet)</div>
+      <div class="card">
+        <div class="source-tag">Gospel of John 13:1–17</div>
+        <div class="card-title">What happened and what did Jesus teach?</div>
+        <div class="card-body">Before the Passover, Jesus washed his disciples' feet — the job of a servant. Peter was shocked. Jesus explained: "Now that I, your Lord and Teacher, have washed your feet, you also should wash one another's feet. I have set you an example that you should do as I have done for you." This act models humility and servant leadership.</div>
+      </div>
+      <div class="timeline" style="margin-top:10px;">
+        <div class="tl-item"><div class="tl-dot"></div><div class="tl-title">Setting</div><div class="tl-body">Just before the Passover festival; Jesus knows his time on earth is ending.</div></div>
+        <div class="tl-item"><div class="tl-dot"></div><div class="tl-title">The act</div><div class="tl-body">Jesus removes his outer clothing, wraps a towel, pours water, and washes his disciples' feet.</div></div>
+        <div class="tl-item"><div class="tl-dot"></div><div class="tl-title">Peter's reaction</div><div class="tl-body">Peter protests — "Lord, are you going to wash my feet?" Jesus says he will understand later.</div></div>
+        <div class="tl-item"><div class="tl-dot"></div><div class="tl-title">Jesus' teaching</div><div class="tl-body">"You also should wash one another's feet. I have set you an example."</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Source 4 — Social Justice Statement (2026)</div>
+      <div class="card">
+        <div class="source-tag">Australia, 2026 (adapted)</div>
+        <div class="card-title">How does this statement apply Jesus' teachings today?</div>
+        <div class="card-body">The statement calls Christians to be "prophets of hope" — not just in words, but in actions. It emphasises seeing hardship that others ignore, helping those who struggle to live with dignity, and working together to build a more compassionate, resilient and fairer society. It connects Jesus' Gospel message to active social engagement.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Source 5 — The Power of Parables (2025)</div>
+      <div class="card">
+        <div class="source-tag">Dennis Dillon, 2025 (adapted)</div>
+        <div class="card-title">Why did Jesus use parables?</div>
+        <div class="card-body">Jesus used parables because they were relatable — drawn from everyday life (farming, work, daily tasks). They weren't just simple stories; they invited people to think, reflect and apply deeper truths to their own lives. Like modern teachers who use real-world examples, parables show that Jesus' teachings remain relevant and meaningful today.</div>
+      </div>
+      <div class="two-col" style="margin-top:10px;">
+        <div class="source-box">
+          <div class="source-box-title">Why parables work</div>
+          <div class="source-box-body">Relatable images from everyday life made complex spiritual truths accessible to all people.</div>
+        </div>
+        <div class="source-box">
+          <div class="source-box-title">Still relevant today?</div>
+          <div class="source-box-body">Yes — modern teachers also use real-world examples, showing Jesus' method was timeless.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KEY TERMS TAB -->
+  <div class="tab-content" id="tab-keyterms">
+    <div class="section">
+      <div class="section-label">Essential vocabulary</div>
+      <div class="card">
+        <div class="key-term"><div class="term">Catechism</div><div class="definition">An official summary of the Catholic faith, outlining beliefs and teachings. Used to guide Catholics in understanding doctrine.</div></div>
+        <div class="key-term"><div class="term">Commandment</div><div class="definition">A divine rule or instruction given by God. Jesus identifies the two greatest as loving God and loving your neighbour.</div></div>
+        <div class="key-term"><div class="term">Parable</div><div class="definition">A short story using everyday situations to teach a deeper spiritual or moral truth. Jesus used parables as his main teaching method.</div></div>
+        <div class="key-term"><div class="term">Servant leadership</div><div class="definition">A style of leadership modelled by Jesus — placing the needs of others first, shown concretely in the washing of the feet.</div></div>
+        <div class="key-term"><div class="term">Social justice</div><div class="definition">The pursuit of a fair, compassionate society where all people can live with dignity. The Social Justice Statement applies Jesus' teachings to this goal.</div></div>
+        <div class="key-term"><div class="term">Prophets of hope</div><div class="definition">People who witness to God's love through both word and action, actively working to bring about a better world.</div></div>
+        <div class="key-term"><div class="term">Catholic Worker</div><div class="definition">A movement founded to serve the poor and promote social justice, inspired by Gospel values. The soup kitchen in the mural is a Catholic Worker house.</div></div>
+        <div class="key-term"><div class="term">Passover</div><div class="definition">A major Jewish festival commemorating liberation from slavery in Egypt. The Washing of the Feet took place just before the Passover meal.</div></div>
+        <div class="key-term"><div class="term">Humility</div><div class="definition">The quality of not placing yourself above others. Jesus' act of washing feet — a servant's task — demonstrates profound humility.</div></div>
+        <div class="key-term"><div class="term">Dignity</div><div class="definition">The inherent worth of every person. The Social Justice Statement insists all people deserve to live with dignity.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLASHCARDS TAB -->
+  <div class="tab-content" id="tab-flashcards">
+    <div class="section">
+      <div class="section-label">Click each card to reveal the answer</div>
+      <div class="fc-grid" id="fcGrid"></div>
+    </div>
+  </div>
+
+  <!-- QUIZ TAB -->
+  <div class="tab-content" id="tab-quiz">
+    <div class="section">
+      <div class="section-label">Multiple choice — click to answer</div>
+      <div class="score-label">Score: <span id="scoreNum">0</span> / <span id="scoreDen">0</span></div>
+      <div class="score-bar"><div class="score-fill" id="scoreFill" style="width:0%"></div></div>
+      <div id="quizContainer"></div>
+      <button class="btn btn-primary" onclick="resetQuiz()" style="margin-top:1rem">Reset quiz</button>
+    </div>
+  </div>
+
+  <!-- MATCHING TAB -->
+  <div class="tab-content" id="tab-matching">
+    <div class="section">
+      <div class="section-label">Match each source to its key idea — click a source, then click its matching idea</div>
+      <div class="match-container">
+        <div>
+          <div class="match-col-title">Sources</div>
+          <div id="matchLeft"></div>
+        </div>
+        <div>
+          <div class="match-col-title">Key ideas</div>
+          <div id="matchRight"></div>
+        </div>
+      </div>
+      <div id="matchFeedback" style="font-size:13px; color: var(--color-text-secondary); margin-top:10px;"></div>
+      <button class="btn" onclick="resetMatch()">Reset</button>
+    </div>
+  </div>
+
+  <!-- WRITTEN WORKSHEET TAB -->
+  <div class="tab-content" id="tab-worksheet">
+    <div class="section">
+      <div class="section-label">Short answer questions (2–4 marks each)</div>
+      <div class="card">
+        <div class="q-item">
+          <div class="q-num">Question 1</div>
+          <div class="q-text">According to the Catechism of the Catholic Church, what are the two greatest commandments that Jesus gives? Write both commandments in full.</div>
+          <div class="marks">(2 marks)</div>
+          <div class="answer-lines"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
+        </div>
+        <div class="q-item">
+          <div class="q-num">Question 2</div>
+          <div class="q-text">Describe what Jesus did during the Last Supper in John 13:1–17. What action did he perform, and why was it surprising?</div>
+          <div class="marks">(3 marks)</div>
+          <div class="answer-lines"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
+        </div>
+        <div class="q-item">
+          <div class="q-num">Question 3</div>
+          <div class="q-text">What does Peter say when Jesus approaches him to wash his feet? What does Jesus' response tell us about humility?</div>
+          <div class="marks">(3 marks)</div>
+          <div class="answer-lines"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
+        </div>
+        <div class="q-item">
+          <div class="q-num">Question 4</div>
+          <div class="q-text">Who painted "Jesus of the Bread Line" and where is it displayed? What teaching of Jesus does this artwork reflect?</div>
+          <div class="marks">(3 marks)</div>
+          <div class="answer-lines"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
+        </div>
+        <div class="q-item">
+          <div class="q-num">Question 5</div>
+          <div class="q-text">According to Dennis Dillon's article, why did Jesus choose to use parables as a teaching method? Give two reasons.</div>
+          <div class="marks">(2 marks)</div>
+          <div class="answer-lines"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Extended response questions (5–8 marks)</div>
+      <div class="card">
+        <div class="q-item">
+          <div class="q-num">Question 6</div>
+          <div class="q-text">Using evidence from at least TWO sources in the booklet, explain how Jesus' teachings about love are shown through both words and actions. How do these sources together give us a fuller picture of what Christian love means?</div>
+          <div class="marks">(6 marks) — Hint: use CCC + John 13 + the mural or Social Justice Statement</div>
+          <div class="answer-lines"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
+        </div>
+        <div class="q-item">
+          <div class="q-num">Question 7</div>
+          <div class="q-text">The 2026 Social Justice Statement calls Christians to be "prophets of hope." Using this statement and ONE other source, explain what this means and how it connects to Jesus' original teachings.</div>
+          <div class="marks">(5 marks)</div>
+          <div class="answer-lines"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
+        </div>
+        <div class="q-item">
+          <div class="q-num">Question 8 — Source analysis</div>
+          <div class="q-text">Look at the artwork "Jesus of the Bread Line." What visual choices does the artist make, and how do these choices communicate Jesus' teaching about service to the poor? Refer to specific details from the image description in your answer.</div>
+          <div class="marks">(5 marks)</div>
+          <div class="answer-lines"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Thinking deeper — reflection questions</div>
+      <div class="card">
+        <div class="q-item">
+          <div class="q-num">Question 9</div>
+          <div class="q-text">Jesus told his disciples to "wash one another's feet." What are THREE modern ways a young person could follow this teaching in their everyday life? Explain each one briefly.</div>
+          <div class="marks">(3 marks)</div>
+          <div class="answer-lines"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
+        </div>
+        <div class="q-item">
+          <div class="q-num">Question 10</div>
+          <div class="q-text">Dennis Dillon argues that parables are still relevant today. Do you agree? Use evidence from the source AND your own reasoning to support your answer.</div>
+          <div class="marks">(4 marks)</div>
+          <div class="answer-lines"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Exam technique reminder</div>
+      <div class="card">
+        <div class="card-body">
+          <strong style="font-weight:500;">For short answers:</strong> Name the source, state the teaching, explain in your own words.<br><br>
+          <strong style="font-weight:500;">For extended answers:</strong> Use PEEL — Point → Evidence (quote or reference) → Explain → Link back to the question.<br><br>
+          <strong style="font-weight:500;">Key phrases to use:</strong> "According to the Catechism…", "In John 13, Jesus demonstrates…", "The artwork reflects…", "The Social Justice Statement argues…", "Dillon explains that…"
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+const flashcards = [
+  { q: "What is the first commandment Jesus gives?", a: "Love the Lord your God with all your heart, soul, mind and strength." },
+  { q: "What is the second commandment Jesus gives?", a: "Love your neighbour as yourself." },
+  { q: "What does Jesus say about loving your neighbour and the law?", a: "Loving others fulfils the law — love does no wrong to a neighbour." },
+  { q: "Who painted the 'Jesus of the Bread Line' mural?", a: "Gary Palmatier, in 1990." },
+  { q: "Where is the 'Jesus of the Bread Line' mural displayed?", a: "At a Catholic Worker soup kitchen in Los Angeles." },
+  { q: "What earlier artwork inspired the mural?", a: "The Christ of the Breadlines." },
+  { q: "What does the mural reflect about Jesus' teaching?", a: "What is done for others, especially those in need, is done for Jesus himself." },
+  { q: "Where does the Washing of the Feet take place?", a: "Just before the Passover festival, during a meal with his disciples." },
+  { q: "What did Jesus say to Peter about washing his feet?", a: "'You do not realise now what I am doing, but later you will understand.'" },
+  { q: "What example did Jesus set by washing his disciples' feet?", a: "That we should serve one another — 'you also should wash one another's feet.'" },
+  { q: "What does the 2026 Social Justice Statement call Christians to be?", a: "Prophets of hope — not just by what we say, but by what we do." },
+  { q: "Why did Jesus use parables according to Dillon?", a: "They were relatable, using everyday images like farming and daily life, to teach deeper truths." },
+  { q: "Are parables still relevant today? According to Dillon, why?", a: "Yes — modern teachers also use real-world examples, showing Jesus' method was timeless." },
+  { q: "Name all five sources in the source booklet.", a: "1) Catechism CCC §2196, 2) 'Jesus of the Bread Line' artwork, 3) John 13:1–17, 4) Social Justice Statement 2026, 5) 'The Power of Parables' by Dillon (2025)." },
+];
+
+const fcGrid = document.getElementById('fcGrid');
+flashcards.forEach((fc, i) => {
+  const div = document.createElement('div');
+  div.className = 'flip-card';
+  div.innerHTML = `<div class="flip-inner"><div class="flip-front"><div class="flip-front-q">${fc.q}</div><div class="flip-hint">Tap to reveal</div></div><div class="flip-back"><div class="flip-answer">${fc.a}</div></div></div>`;
+  div.onclick = () => div.classList.toggle('flipped');
+  fcGrid.appendChild(div);
+});
+
+const quizData = [
+  { q: "What does Jesus say is the greatest commandment?", opts: ["Love your neighbour as yourself", "Love the Lord your God with all your heart, soul, mind and strength", "Do unto others as you would have them do to you", "Blessed are the peacemakers"], ans: 1, exp: "The Catechism quotes Jesus: the first commandment is to love God with all your heart, soul, mind and strength." },
+  { q: "In John 13, what did Jesus do that shocked his disciples?", opts: ["He turned water into wine", "He walked on water", "He washed their feet", "He fed 5,000 people"], ans: 2, exp: "Jesus washed his disciples' feet — a servant's task — showing humility and servant leadership." },
+  { q: "What year was the 'Jesus of the Bread Line' mural painted?", opts: ["1975", "1985", "1990", "2005"], ans: 2, exp: "Gary Palmatier painted it in 1990 at a Catholic Worker soup kitchen in Los Angeles." },
+  { q: "What does the Social Justice Statement call Christians to be?", opts: ["Ambassadors of peace", "Prophets of hope", "Witnesses of faith", "Ministers of truth"], ans: 1, exp: "The statement calls Christians to be 'prophets of hope, not just by what we say, but by what we do.'" },
+  { q: "According to Dillon, why did Jesus use parables?", opts: ["Because they were very long and detailed", "Because they were mysterious and hard to understand", "Because they were relatable and used everyday images", "Because the Pharisees couldn't understand them"], ans: 2, exp: "Dillon says parables used everyday images like farming and daily life, making them relatable and easy to understand." },
+  { q: "The Catechism source states that loving others fulfils what?", opts: ["The Beatitudes", "The law", "The covenant", "The sacraments"], ans: 1, exp: "'He who loves his neighbour has fulfilled the law… Love does no wrong to a neighbour; therefore loving others is what it means to follow God's law.'" },
+  { q: "What did Jesus say after washing the disciples' feet?", opts: ["'I am the way, the truth and the life'", "'Love one another as I have loved you'", "'I have set you an example that you should do as I have done for you'", "'Whatever you do for the least of my brothers, you do for me'"], ans: 2, exp: "Jesus explicitly said: 'I have set you an example that you should do as I have done for you.'" },
+  { q: "What movement runs the soup kitchen where the Bread Line mural is displayed?", opts: ["The Salvation Army", "The Catholic Worker movement", "Caritas Australia", "The Society of St Vincent de Paul"], ans: 1, exp: "The mural is at a Catholic Worker soup kitchen in Los Angeles." },
+];
+
+let scores = new Array(quizData.length).fill(null);
+
+function buildQuiz() {
+  const c = document.getElementById('quizContainer');
+  c.innerHTML = '';
+  quizData.forEach((q, qi) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-q';
+    div.innerHTML = `<div style="font-size:14px; font-weight:500; color:var(--color-text-primary); margin-bottom:6px;">${qi+1}. ${q.q}</div>` +
+      q.opts.map((o, oi) => `<button class="quiz-opt" onclick="answerQ(${qi},${oi},this)">${o}</button>`).join('') +
+      `<div class="feedback" id="fb${qi}"></div>`;
+    c.appendChild(div);
+  });
+  updateScore();
+}
+
+function answerQ(qi, selected, el) {
+  const q = quizData[qi];
+  const container = el.closest('.quiz-q');
+  container.querySelectorAll('.quiz-opt').forEach(b => b.classList.add('disabled'));
+  if (selected === q.ans) {
+    el.classList.add('correct');
+    scores[qi] = 1;
+  } else {
+    el.classList.add('wrong');
+    container.querySelectorAll('.quiz-opt')[q.ans].classList.add('correct');
+    scores[qi] = 0;
+  }
+  const fb = document.getElementById('fb' + qi);
+  fb.textContent = q.exp;
+  fb.className = 'feedback show ' + (selected === q.ans ? 'good' : 'bad');
+  updateScore();
+}
+
+function updateScore() {
+  const answered = scores.filter(s => s !== null).length;
+  const correct = scores.filter(s => s === 1).length;
+  document.getElementById('scoreNum').textContent = correct;
+  document.getElementById('scoreDen').textContent = answered;
+  document.getElementById('scoreFill').style.width = answered ? Math.round((correct/answered)*100) + '%' : '0%';
+}
+
+function resetQuiz() { scores = new Array(quizData.length).fill(null); buildQuiz(); }
+
+buildQuiz();
+
+const matchPairs = [
+  { source: "Catechism (CCC §2196)", idea: "Love God and love your neighbour — the two greatest commandments" },
+  { source: "'Jesus of the Bread Line' (mural)", idea: "Jesus is present among the poor; serving others is serving Christ" },
+  { source: "John 13:1–17", idea: "Servant leadership: washing feet as an example for all disciples" },
+  { source: "Social Justice Statement 2026", idea: "Christians must be prophets of hope through action, not just words" },
+  { source: "Dennis Dillon, 'The Power of Parables'", idea: "Parables use everyday life to teach timeless, deeper spiritual truths" },
+];
+
+let matchSelected = null;
+let matchDone = new Set();
+
+function buildMatch() {
+  const left = document.getElementById('matchLeft');
+  const right = document.getElementById('matchRight');
+  const shuffledIdeas = [...matchPairs].sort(() => Math.random()-0.5);
+  left.innerHTML = '';
+  right.innerHTML = '';
+  matchPairs.forEach((p, i) => {
+    const l = document.createElement('div');
+    l.className = 'match-item';
+    l.dataset.type = 'source';
+    l.dataset.idx = i;
+    l.textContent = p.source;
+    l.onclick = () => handleMatch(l, i, 'source');
+    left.appendChild(l);
+  });
+  shuffledIdeas.forEach((p) => {
+    const origIdx = matchPairs.findIndex(mp => mp.idea === p.idea);
+    const r = document.createElement('div');
+    r.className = 'match-item';
+    r.dataset.type = 'idea';
+    r.dataset.idx = origIdx;
+    r.textContent = p.idea;
+    r.onclick = () => handleMatch(r, origIdx, 'idea');
+    right.appendChild(r);
+  });
+}
+
+function handleMatch(el, idx, type) {
+  if (matchDone.has(idx)) return;
+  if (!matchSelected) {
+    matchSelected = { el, idx, type };
+    el.classList.add('selected');
+  } else {
+    if (matchSelected.type === type) {
+      matchSelected.el.classList.remove('selected');
+      matchSelected = { el, idx, type };
+      el.classList.add('selected');
+      return;
+    }
+    const correct = matchSelected.idx === idx;
+    const fb = document.getElementById('matchFeedback');
+    if (correct) {
+      matchSelected.el.classList.remove('selected');
+      matchSelected.el.classList.add('correct');
+      el.classList.add('correct');
+      matchDone.add(idx);
+      fb.textContent = '✓ Correct match!';
+      fb.style.color = '#27500A';
+      if (matchDone.size === matchPairs.length) { fb.textContent = '✓ All matched correctly! Well done.'; }
+    } else {
+      matchSelected.el.classList.remove('selected');
+      matchSelected.el.classList.add('wrong');
+      el.classList.add('wrong');
+      fb.textContent = '✗ Not quite — try again.';
+      fb.style.color = '#791F1F';
+      setTimeout(() => {
+        matchSelected.el.classList.remove('wrong');
+        el.classList.remove('wrong');
+        fb.textContent = '';
+      }, 1200);
+    }
+    matchSelected = null;
+  }
+}
+
+function resetMatch() { matchSelected = null; matchDone = new Set(); buildMatch(); document.getElementById('matchFeedback').textContent = ''; }
+
+buildMatch();
+</script>
